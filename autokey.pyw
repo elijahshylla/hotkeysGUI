@@ -734,6 +734,7 @@ class keyboardAtlasUI:
     
         
     
+    
     def processor(self, file):
         try:
         # New shortcut format
@@ -742,7 +743,7 @@ class keyboardAtlasUI:
                 arguments = file.get("arguments", "")
                 working_dir = file.get("working_dir") or os.path.dirname(target)
 
-        # Backward compatibility with old hotkeys.json
+            # Backward compatibility with old hotkeys.json
             else:
                 file = file.strip()
 
@@ -756,25 +757,35 @@ class keyboardAtlasUI:
                 working_dir = os.path.dirname(target)
 
             target = os.path.expandvars(target)
-            working_dir = os.path.expandvars(working_dir)
+            working_dir = os.path.expandvars(working_dir) if working_dir else None
 
-        # Check if the target is a folder
+            # Open folders using their default Windows handler
             if os.path.isdir(target):
                 os.startfile(target)
                 return
 
-        # Launch applications
-            command = f'"{target}"'
-            if arguments:
-                command += f' {arguments}'
+            # Check whether the target is an executable
+            executable_extensions = (".exe", ".com")
 
-            subprocess.Popen(
-                command,
-                cwd=working_dir
-            )
+            if Path(target).suffix.lower() in executable_extensions:
+
+                command = f'"{target}"'
+
+                if arguments:
+                    command += f' {arguments}'
+
+                subprocess.Popen(
+                    command,
+                    cwd=working_dir or None
+                )
+
+            else:
+                # Open all other file formats with their default applications
+                os.startfile(target)
 
         except Exception as e:
             messagebox.showerror("Launch Error", str(e))
+
 
                 
 keyboardAtlasUI()
